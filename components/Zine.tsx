@@ -621,29 +621,34 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
     const el = fullRef.current; if (!el) return;
     const Z = () => el.querySelector(".zzoom:not(.moved)") as HTMLElement | null;
     const f = () => {
+      // Rhea: the pages always get the whole screen. The buttons sit in the four corners, each group in one row
+      // (never stacked), and a group shrinks ("squishes") just enough to fit the margin beside the pages,
+      // unless there's spare room above/below the pages for it at full size.
       const vw = window.innerWidth, vh = window.innerHeight, z = Z();
-      if (vw <= 700) { el.classList.remove("sidetools"); ["--gt", "--tl", "--tr"].forEach((v) => el.style.removeProperty(v)); if (z) { z.classList.remove("inrow"); z.style.top = z.style.right = ""; } return; }
+      el.classList.remove("sidetools", "autohide"); el.classList.add("corners"); el.style.setProperty("--gt", "0px");
       const cs = getComputedStyle(el), gx = parseFloat(cs.getPropertyValue("--gx")) || 40, gy = parseFloat(cs.getPropertyValue("--gy")) || 8;
-      const n = single ? 1 : 2, pw = Math.min((vw - 2 * gx) / n, (vh - 2 * gy) / doc.ratio), side = (vw - n * pw) / 2, useSide = false;   // Rhea: buttons always in one row along the top, never stacked in the margins
-      el.classList.toggle("sidetools", useSide); el.classList.remove("autohide"); el.style.setProperty("--side", `${side}px`);
-      const L = el.querySelector(".ztools.left")?.getBoundingClientRect(), R = el.querySelector(".ztools.right")?.getBoundingClientRect();
-      if (!L || !R) return;
-      if (useSide) {
-        el.style.setProperty("--gt", "0px"); el.style.setProperty("--tl", `${L.bottom}px`); el.style.setProperty("--tr", `${R.bottom}px`);
-        if (z) { z.classList.remove("inrow"); z.style.top = z.style.right = ""; }
-        return;
-      }
-      let bottom = Math.max(L.bottom, R.bottom);
-      if (z) {   // the zoom buttons join the row, or go just under it at the right if the row is full
-        z.classList.add("inrow"); const zr = z.getBoundingClientRect(), fits = L.right + 16 + zr.width + 16 <= R.left;
-        z.style.top = `${fits ? R.top : bottom + 6}px`; z.style.right = `${fits ? vw - R.left + 12 : 12}px`;
-        if (!fits) bottom += 6 + zr.height;
-      }
-      // a row above the pages only if there's spare height for it; otherwise it would shrink the pages, so the
-      // buttons float over the top instead and hide while you read (they come back when you move the mouse or tap)
-      const spare = vh - 2 * gy - pw * doc.ratio;
-      void spare;   // the row always gets its own strip above the pages, so nothing sits on top of a page
-      el.style.setProperty("--gt", `${Math.ceil(bottom + 8)}px`); el.style.setProperty("--tl", `${bottom}px`); el.style.setProperty("--tr", `${bottom}px`);
+      const n = single ? 1 : 2, pw = Math.min((vw - 2 * gx) / n, (vh - 2 * gy) / doc.ratio);
+      const side = (vw - n * pw) / 2, vspare = (vh - pw * doc.ratio) / 2;
+      el.style.setProperty("--side", `${side}px`);
+      const squish = (node: HTMLElement | null | undefined) => {
+        if (!node) return 0;
+        node.style.zoom = "1"; const r = node.getBoundingClientRect();
+        const s = vspare >= r.height + 10 ? 1 : Math.max(0.55, Math.min(1, Math.max((side - 14) / Math.max(1, r.width), (vspare - 8) / Math.max(1, r.height))));
+        node.style.zoom = s < 1 ? String(s) : ""; return 10 + r.height * s;
+      };
+      const q = (s: string) => el.querySelector(s) as HTMLElement | null;
+      const tl = squish(q(".ztools.left")), tr = squish(q(".ztools.right"));
+      el.style.setProperty("--tl", `${tl}px`); el.style.setProperty("--tr", `${tr}px`);
+      squish(q(".ztools.bl"));
+      // bottom right: the zoom buttons sit just left of Full screen, and the pair squish together
+      const br = q(".ztools.br");
+      if (z) { z.classList.add("inrow", "corner"); z.style.top = ""; z.style.zoom = "1"; }
+      if (br) br.style.zoom = "1";
+      const zw = z ? z.getBoundingClientRect().width : 0, bw = br ? br.getBoundingClientRect().width : 0;
+      const bh = Math.max(z ? z.getBoundingClientRect().height : 0, br ? br.getBoundingClientRect().height : 0);
+      const s = vspare >= bh + 10 ? 1 : Math.max(0.55, Math.min(1, Math.max((side - 14) / Math.max(1, zw + bw + 6), (vspare - 8) / Math.max(1, bh))));
+      if (br) br.style.zoom = s < 1 ? String(s) : "";
+      if (z) { z.style.zoom = s < 1 ? String(s) : ""; z.style.right = `${(8 + bw * s + 6) / s}px`; }
     };
     let idle: ReturnType<typeof setTimeout> | undefined;
     const wake = () => { el.classList.add("awake"); clearTimeout(idle); idle = setTimeout(() => { if (!el.querySelector(".ztools:hover, .zzoom:hover, .zdeep:not(.shut)")) el.classList.remove("awake"); }, 2500); };
@@ -657,10 +662,10 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
       <div className="ztools left">
         {inside ? <a className="zbtn home" href="/" aria-label="Back to the site">×</a> : <a className="zbtn" href="/login">CHANGEMAKER NETWORK LOGIN</a>}
         <button type="button" className="zbtn" aria-pressed={textOnly} onClick={toggleText} title={textOnly ? "Bring back the photos and art" : "Hide the photos and art and read only the words"}>{textOnly ? "With art" : "Text only"}</button>
-        {deepPill}
       </div>
+      {deepPill && <div className="ztools bl">{deepPill}</div>}
+      {canFs && <div className="ztools br"><button type="button" className="zbtn strong" aria-pressed={fs} onClick={toggleFs}>{fs ? "EXIT FULL SCREEN" : "FULL SCREEN"}</button></div>}
       <div className="ztools right">
-        {canFs && <button type="button" className="zbtn strong" aria-pressed={fs} onClick={toggleFs}>{fs ? "EXIT FULL SCREEN" : "FULL SCREEN READER"}</button>}
         <button type="button" className="zbtn" aria-pressed={!noAnim} onClick={toggleAnim} title={noAnim ? "Turn the page-flip animation back on" : "Turn pages instantly, with no flip animation"}>{noAnim ? "Flip: off" : "Flip: on"}</button>
         {!narrow && <button type="button" className="zbtn" aria-pressed={onePage} onClick={toggleView} title={onePage ? "Show two pages side by side" : "Show one page at a time, as big as the screen allows"}>{onePage ? "Two pages" : "One page"}</button>}
         {onEdit && <button type="button" className="zbtn" onClick={onEdit}>Edit</button>}
