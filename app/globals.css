@@ -953,3 +953,16 @@ html,body{overflow-x:clip}
 .zurllock{flex:none;width:1.5cqw;height:1.8cqw;color:#6a6a6a}
 .zurltext{flex:1;min-width:0;line-height:1.15;white-space:pre-wrap;overflow-wrap:anywhere}
 textarea.zurltext{border:0;outline:0;resize:none;height:100%;padding:0;margin:0}
+
+/* Reader: any text that doesn't fit its box scrolls inside it instead of being cut off (Nov 30) */
+.zinefull .zwin .ztext,.zinefull .ztermtext,.zinefull .zurltext,.zinefull .zitem.text > .ztext:not(.zbubble),.zinefull .zitem.text > a > .ztext:not(.zbubble){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.zinefull .zwin .ztext::-webkit-scrollbar,.zinefull .ztext::-webkit-scrollbar{width:6px}
+.zinefull .zwin .ztext::-webkit-scrollbar-thumb,.zinefull .ztext::-webkit-scrollbar-thumb{background:rgba(0,0,0,.35)}
+
+/* Reader toolbar: one even row along the top, every control the same height (Dec 1) */
+.zinefull .ztools{align-items:flex-start}
+.zinefull .ztools .zbtn,.zinefull .ztools .zdeephead{height:26px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+.zinefull .zzoom.inrow{height:26px;box-sizing:border-box;padding:0 2px;gap:0;align-items:center}
+.zinefull .zzoom.inrow button{height:20px;min-width:22px;font-size:14px}
+.zinefull .zzoom.inrow button.fit{height:20px;padding:0 8px;font-size:11px}
+.zinefull .zzoom.inrow span{padding:0 4px;font-size:12px}

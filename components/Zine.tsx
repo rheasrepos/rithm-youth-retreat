@@ -546,7 +546,10 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
     const el = areaRef.current; if (!el) return;
     const wheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomAt(zoom * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }   // trackpad pinch, or ⌘/ctrl + scroll
-      else if (zoom > 1) { e.preventDefault(); setPan((p) => ({ x: p.x - e.deltaX, y: p.y - e.deltaY })); }
+      else if (zoom > 1) {
+        const sc = (e.target as HTMLElement | null)?.closest?.(".ztext,.ztermtext,.zurltext") as HTMLElement | null;
+        if (sc && sc.scrollHeight > sc.clientHeight + 1) return;   // let a long text box scroll itself
+        e.preventDefault(); setPan((p) => ({ x: p.x - e.deltaX, y: p.y - e.deltaY })); }
     };
     el.addEventListener("wheel", wheel, { passive: false }); return () => el.removeEventListener("wheel", wheel);
   });
@@ -621,7 +624,7 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
       const vw = window.innerWidth, vh = window.innerHeight, z = Z();
       if (vw <= 700) { el.classList.remove("sidetools"); ["--gt", "--tl", "--tr"].forEach((v) => el.style.removeProperty(v)); if (z) { z.classList.remove("inrow"); z.style.top = z.style.right = ""; } return; }
       const cs = getComputedStyle(el), gx = parseFloat(cs.getPropertyValue("--gx")) || 40, gy = parseFloat(cs.getPropertyValue("--gy")) || 8;
-      const n = single ? 1 : 2, pw = Math.min((vw - 2 * gx) / n, (vh - 2 * gy) / doc.ratio), side = (vw - n * pw) / 2, useSide = side >= 130;
+      const n = single ? 1 : 2, pw = Math.min((vw - 2 * gx) / n, (vh - 2 * gy) / doc.ratio), side = (vw - n * pw) / 2, useSide = false;   // Rhea: buttons always in one row along the top, never stacked in the margins
       el.classList.toggle("sidetools", useSide); el.classList.remove("autohide"); el.style.setProperty("--side", `${side}px`);
       const L = el.querySelector(".ztools.left")?.getBoundingClientRect(), R = el.querySelector(".ztools.right")?.getBoundingClientRect();
       if (!L || !R) return;
@@ -639,8 +642,8 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
       // a row above the pages only if there's spare height for it; otherwise it would shrink the pages, so the
       // buttons float over the top instead and hide while you read (they come back when you move the mouse or tap)
       const spare = vh - 2 * gy - pw * doc.ratio;
-      if (spare >= bottom + 8) { el.style.setProperty("--gt", `${Math.ceil(bottom + 8)}px`); el.style.setProperty("--tl", `${bottom}px`); el.style.setProperty("--tr", `${bottom}px`); }
-      else { el.classList.add("autohide"); el.style.setProperty("--gt", "0px"); el.style.setProperty("--tl", `${bottom}px`); el.style.setProperty("--tr", `${bottom}px`); }
+      void spare;   // the row always gets its own strip above the pages, so nothing sits on top of a page
+      el.style.setProperty("--gt", `${Math.ceil(bottom + 8)}px`); el.style.setProperty("--tl", `${bottom}px`); el.style.setProperty("--tr", `${bottom}px`);
     };
     let idle: ReturnType<typeof setTimeout> | undefined;
     const wake = () => { el.classList.add("awake"); clearTimeout(idle); idle = setTimeout(() => { if (!el.querySelector(".ztools:hover, .zzoom:hover, .zdeep:not(.shut)")) el.classList.remove("awake"); }, 2500); };
