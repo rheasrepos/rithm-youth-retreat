@@ -1005,3 +1005,22 @@ textarea.zurltext{border:0;outline:0;resize:none;height:100%;padding:0;margin:0}
 .ucard>.quotes[data-n="1"] .qt{width:100%;min-height:190px;font-size:19px}
 .ucard>.quotes[data-n="2"] .qt{width:calc(50% - 4px);min-height:160px;font-size:16px}
 .ucard>.quotes[data-n="3"] .qt,.ucard>.quotes[data-n="4"] .qt{width:calc(50% - 4px);min-height:120px;font-size:14px}
+/* ---- Rithm mark (the yellow dot from therithmproject.org's site icon) ---- */
+.brand .rmark{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:#f6c756;margin-right:.45em;vertical-align:-.05em;flex:none}
+/* ---- slim footer; the old footer text lives on /faq ---- */
+footer.slim{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;grid-template-columns:none}
+.faq{max-width:68ch}
+.faq h2{font-size:20px;margin:26px 0 6px}
+.faq p{margin:0;line-height:1.55}
+/* ---- reader: clearer animation switch ---- */
+.zbtn .zonoff{display:inline-block;margin-left:2px;padding:1px 4px;background:#2b2755;color:#fff}
+.zbtn[aria-pressed="false"] .zonoff{background:#fff;color:#2b2755;outline:1px solid #2b2755}
+/* ---- reader: bottom corners of the paper turn the page ---- */
+.zcturn{all:unset;box-sizing:border-box;position:absolute;bottom:calc(var(--pw) * var(--ratio) * var(--cb, 0));z-index:5;width:calc(var(--pw) * .09 * var(--cs, 1));aspect-ratio:1;cursor:pointer;border:2px solid transparent;transition:background .12s,border-color .12s}
+.zcturn.prev{left:calc(var(--pw) * var(--cx, 0))}
+.zcturn.next{right:calc(var(--pw) * var(--cx, 0))}
+.zcturn:hover,.zcturn:focus-visible{background:rgba(43,39,85,.16);border-color:rgba(43,39,85,.55)}
+.zcturn:disabled{cursor:default}
+.zarea.zoomed .zcturn{display:none}
+/* word-cloud buttons on /words: square like the rest of the site (colours unchanged) */
+.wcbar button,.wcopts button{border-radius:0}

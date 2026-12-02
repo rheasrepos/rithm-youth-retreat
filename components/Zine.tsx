@@ -691,7 +691,7 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
       {deepPill && <div className="ztools bl">{deepPill}</div>}
       {canFs && <div className="ztools br"><button type="button" className="zbtn strong" aria-pressed={fs} onClick={toggleFs}>{fs ? "EXIT FULL SCREEN" : "FULL SCREEN"}</button></div>}
       <div className="ztools right">
-        <button type="button" className="zbtn" aria-pressed={!noAnim} onClick={toggleAnim} title={noAnim ? "Turn the page-flip animation back on" : "Turn pages instantly, with no flip animation"}>{noAnim ? "Flip: off" : "Flip: on"}</button>
+        <button type="button" className="zbtn" aria-pressed={!noAnim} onClick={toggleAnim} title={noAnim ? "Turn the page-flip animation back on" : "Turn pages instantly, with no flip animation"}><>Flip animation: <b className="zonoff">{noAnim ? "OFF" : "ON"}</b></></button>
         {!narrow && <button type="button" className="zbtn" aria-pressed={onePage} onClick={toggleView} title={onePage ? "Show two pages side by side" : "Show one page at a time, as big as the screen allows"}>{onePage ? "Two pages" : "One page"}</button>}
         {onEdit && <button type="button" className="zbtn" onClick={onEdit}>Edit</button>}
       </div>
@@ -762,8 +762,13 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
             );
           })}
         </div></MapCtx.Provider>
-        <button type="button" className="turn prev" onClick={() => step(-1)} disabled={s === 0 || !!move} aria-label="Previous page">‹</button>
-        <button type="button" className="turn next" onClick={() => step(1)} disabled={s === last || !!move} aria-label="Next page">›</button>
+        <button type="button" className="turn prev" onClick={() => step(-1)} disabled={s === 0 || !!move} aria-label="Previous page" title="Previous page">‹</button>
+        <button type="button" className="turn next" onClick={() => step(1)} disabled={s === last || !!move} aria-label="Next page" title="Next page">›</button>
+        {/* click a bottom corner of the paper to turn the page; a small square lights up on hover */}
+        {(() => { const lone = !single && s % 2 === 0; const cs = { ["--cx" as string]: lone ? 1 - big / 2 : 0, ["--cb" as string]: lone ? (1 - big) / 2 : 0, ["--cs" as string]: lone ? big : 1 } as React.CSSProperties; return <>
+        {s !== 0 && <button type="button" className="zcturn prev" style={cs} onClick={(e) => { e.stopPropagation(); step(-1); }} disabled={!!move} aria-label="Previous page" />}
+        {s !== last && <button type="button" className="zcturn next" style={cs} onClick={(e) => { e.stopPropagation(); step(1); }} disabled={!!move} aria-label="Next page" />}
+        </>; })()}
       </div>
       <p className="sr-only" role="status">{single ? (s === 0 ? "Cover" : `Page ${Math.min(n, s + 1)} of ${n}`) : s % 2 === 0 ? (s === 0 ? "Cover" : `Page ${s / 2 + 1} of ${n}`) : `Pages ${(s + 1) / 2} and ${(s + 3) / 2} of ${n}`}</p>
     </section>
