@@ -12,10 +12,10 @@ function Card({ m, t }: { m: Model; t: Theme }) {
     <div className="ucard">
       <span className="dn">{d?.name}</span>
       <h3><AI>{t.label}</AI></h3>
-      <div className="quotes">{t.stickies.map((s) => <Quote key={s.id} s={s} small />)}</div>
+      <div className="quotes" data-n={Math.min(t.stickies.length, 4)}>{t.stickies.map((s) => <Quote key={s.id} s={s} small />)}</div>
       {t.orgs.length > 0 && <span className="near">Nearby: {t.orgs.map((l, i) => <span key={l.org.id}>{i > 0 && ", "}<Link href={`/org/${l.org.id}`}>{l.org.name}</Link></span>)}</span>}
-      <Link className="goto" href={`/domain/${t.domainId}#theme-${t.id}`}>Open in {d?.name} →</Link>
-      <Link className="goto" href={`/submit?theme=${t.id}`}>I work on this →</Link>
+      <Link className="goto" href={`/domain/${t.domainId}#theme-${t.id}`}>Open in {d?.name}</Link>
+      <Link className="goto" href={`/submit?theme=${t.id}`}>I work on this</Link>
     </div>
   );
 }

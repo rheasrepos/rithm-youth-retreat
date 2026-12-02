@@ -115,7 +115,7 @@ export default async function WallPage() {
   return (
     <>
       <header className="hero">
-        <h1>Ecosystem <em className="ul">Mapping</em></h1>
+        <h1>Ecosystem Mapping</h1>
         <p className="wallq">What happens when you give people a free space for play creation talk and thought</p>
         <p className="lede">All {total} sticky notes from the retreat floor, in the eight piles we made them in. Every note is anonymous. Tap one to read it and see who in the network is working on it. Then regroup them and watch where they go.</p>
       </header>

@@ -9,7 +9,8 @@ export interface ZineItem {
   x: number; y: number; w: number; h: number; rot: number; z: number;
   src?: string; text?: string; font?: string; size?: number; color?: string; bold?: boolean; italic?: boolean; align?: "left" | "center" | "right";
   srcs?: string[]; speed?: number;   // flip: a set of photos shown one after another, like a flipbook; speed is milliseconds per photo
-  win?: boolean; title?: string; term?: boolean; url?: boolean;   // url: draw it as a browser address bar (square corners)
+  win?: boolean; title?: string; term?: boolean; url?: boolean; serp?: boolean;   // serp: draw it as a search result (small address line, title, snippet)
+    // url: draw it as a browser address bar (square corners)
     // term: draw it as a macOS Terminal window (monospace, traffic lights); title is the window title      // text: draw it as a little retro window with a title bar
   // pile: one domain's sticky notes around its index card. Places are shares of the box (0 to 1). Readers can press a note to read it.
   card?: { src: string; x: number; y: number; w: number; rot: number }; notes?: { id: string; src: string; x: number; y: number; w: number; rot: number; z: number; text: string; dom?: string; m?: [number, number]; sim?: number[] }[];
@@ -239,6 +240,21 @@ function Orbit({ it }: { it: ZineItem }) {
     </div>
   );
 }
+/** Box text with light formatting: **bold** anywhere, and lines starting with "• " or "- " become hanging bullets. */
+function rich(t?: string): React.ReactNode {
+  if (!t) return t;
+  const bold = (s: string, k: string) => s.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith("**") && p.endsWith("**") && p.length > 4 ? <strong key={`${k}-${i}`}>{p.slice(2, -2)}</strong> : p));
+  if (!t.includes("**") && !/^\s*[•-]\s/m.test(t)) return t;
+  const lines = t.split("\n"), out: React.ReactNode[] = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/^\s*[•-]\s+(.*)$/);
+    const last = i === lines.length - 1 || /^\s*[•-]\s/.test(lines[i + 1]);   // no newline before a bullet (it's a block already)
+    if (m) out.push(<span key={i} className="zli">{bold(m[1], `b${i}`)}</span>);
+    else out.push(<span key={i}>{bold(l, `b${i}`)}{last ? "" : "\n"}</span>);
+  });
+  return out;
+}
+
 function ItemBody({ it }: { it: ZineItem }) {
   if (it.type === "cloud") return <CloudBox it={it} />;
   if (it.type === "flip") return <Flip srcs={it.srcs ?? []} beat={it.beat} />;
@@ -254,11 +270,20 @@ function ItemBody({ it }: { it: ZineItem }) {
       </div>
     );
   }
+  if (it.type === "text" && it.serp) {
+    return (
+      <div className="zserp">
+        <div className="zserpurl">therithmproject › youth-retreat › {(it.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}</div>
+        {it.title && <div className="zserptitle">{it.title}</div>}
+        <div className={`zserptext${it.ai ? " ai-generated" : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 1.7}cqw`, color: it.color, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align }}>{rich(it.text)}</div>
+      </div>
+    );
+  }
   if (it.type === "text" && it.url) {
     return (
       <div className="zurl">
         <span className="zurlnav" aria-hidden="true"><b>↻</b></span>
-        <div className="zurlfield"><svg className="zurllock" viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6.5" fill="currentColor"/><path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" strokeWidth="1.4"/></svg><div className={`zurltext${it.ai ? " ai-generated" : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: URLFONT, fontSize: `${it.size ?? 3.6}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align }}>{it.text}</div></div>
+        <div className="zurlfield"><svg className="zurllock" viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6.5" fill="currentColor"/><path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" strokeWidth="1.4"/></svg><div className={`zurltext${it.ai ? " ai-generated" : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: URLFONT, fontSize: `${it.size ?? 3.6}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align }}>{rich(it.text)}</div></div>
       </div>
     );
   }
@@ -266,7 +291,7 @@ function ItemBody({ it }: { it: ZineItem }) {
     return (
       <div className="zwin">
         <div className="zwinbar"><span>{it.title || "Overheard"}</span><i /><i /><i /></div>
-        <div className={`ztext${it.ai ? " ai-generated" : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 4}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align }}>{it.text}</div>
+        <div className={`ztext${it.ai ? " ai-generated" : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 4}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align }}>{rich(it.text)}</div>
       </div>
     );
   }
@@ -280,7 +305,7 @@ function ItemBody({ it }: { it: ZineItem }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={it.src} alt="" draggable={false} decoding="async" style={blend} />;
   }
-  const body = <div className={`ztext${it.ai ? " ai-generated" : ""}${it.bubble ? ` zbubble ${it.bubble}` : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 4}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align, letterSpacing: it.track ? `${it.track}em` : undefined, wordSpacing: it.gap ? `${it.gap}em` : undefined, ...(it.fill ? { background: it.fill, padding: "0.35em 0.55em", boxSizing: "border-box", height: "100%" } : {}) }}>{it.text}{it.link && <span className="zlinkmark"> ↗</span>}</div>;
+  const body = <div className={`ztext${it.ai ? " ai-generated" : ""}${it.bubble ? ` zbubble ${it.bubble}` : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 4}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align, letterSpacing: it.track ? `${it.track}em` : undefined, wordSpacing: it.gap ? `${it.gap}em` : undefined, ...(it.fill ? { background: it.fill, padding: "0.35em 0.55em", boxSizing: "border-box", height: "100%" } : {}) }}>{rich(it.text)}{it.link && <span className="zlinkmark"> ↗</span>}</div>;
   return it.link ? <a className="zlink" href={it.link} target="_blank" rel="noopener noreferrer">{body}</a> : body;
 }
 /** A page as readers see it. */

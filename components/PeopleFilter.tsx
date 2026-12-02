@@ -18,7 +18,7 @@ export function PeopleFilter({ rows }: { rows: Row[] }) {
           <tr key={i}><td className="nm">{p.name}</td>
             <td>{p.orgId ? <Link href={`/org/${p.orgId}`}>{p.orgName}</Link> : p.orgName}</td>
             <td>{p.note}</td>
-            <td>{p.url ? <a className="ext" href={p.url} target="_blank" rel="noopener">Website ↗</a> : <a className="ext" href={`https://www.google.com/search?q=${encodeURIComponent(p.orgName)}`} target="_blank" rel="noopener">Look up ↗</a>}</td></tr>
+            <td>{p.url ? <a className="ext" href={p.url} target="_blank" rel="noopener">Website</a> : <a className="ext" href={`https://www.google.com/search?q=${encodeURIComponent(p.orgName)}`} target="_blank" rel="noopener">Look up</a>}</td></tr>
         )) : <tr><td colSpan={4}>No one matches that.</td></tr>}
       </tbody></table></div>
     </div>

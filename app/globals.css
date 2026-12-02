@@ -10,7 +10,7 @@
 }
 /* Dark version: follows the computer's setting (see the end of this file), or force it with data-theme="dark" on <html>. */
 :root[data-theme="dark"]{
-  --bg:#262249; --paper:#322d5e; --ink:#f3e8cc; --muted:#c3bbdf; --line:#4a447c;
+  --bg:#38336f; --paper:#47417f; --ink:#f3e8cc; --muted:#cdc6e6; --line:#5d5797;
   --pink:#f0a04b; --pink-ink:#262249; --pink-soft:#4b3a52; --sun:#e0a82e; --peach:#9c93cf;
   --sel:#f3e8cc; --sel-ink:#262249; color-scheme:dark}
 *{box-sizing:border-box}
@@ -850,12 +850,12 @@ html,body{overflow-x:clip}
 /* Automatic dark mode: follows the computer's setting again (as Nahom's map did); data-theme="light" on <html> opts out */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]),:root:not([data-theme="light"])[data-page]{
-    --bg:#262249; --paper:#322d5e; --ink:#f3e8cc; --muted:#c3bbdf; --line:#4a447c;
+    --bg:#38336f; --paper:#47417f; --ink:#f3e8cc; --muted:#cdc6e6; --line:#5d5797;
     --pink:#f0a04b; --pink-ink:#262249; --pink-soft:#4b3a52; --sun:#e0a82e; --peach:#9c93cf;
     --sel:#f3e8cc; --sel-ink:#262249; color-scheme:dark}
 }
 :root[data-theme="dark"][data-page]{
-  --bg:#262249; --paper:#322d5e; --ink:#f3e8cc; --muted:#c3bbdf; --line:#4a447c;
+  --bg:#38336f; --paper:#47417f; --ink:#f3e8cc; --muted:#cdc6e6; --line:#5d5797;
   --pink:#f0a04b; --pink-ink:#262249; --pink-soft:#4b3a52; --sun:#e0a82e; --peach:#9c93cf; --sel:#f3e8cc; --sel-ink:#262249}
 .tile .ai-wait{opacity:1;clip-path:none}
 
@@ -983,3 +983,25 @@ textarea.zurltext{border:0;outline:0;resize:none;height:100%;padding:0;margin:0}
 .zinefull.corners .ztools.br .zbtn.strong{position:static}
 .zinefull.corners .zzoom.corner:not(.moved){left:auto;bottom:8px}
 .zinefull.corners .zzoom.corner button.fit:disabled{display:none}
+
+/* Rich box text: hanging bullets and inline bold (Dec 2) */
+.zli{display:block;padding-left:1.05em;text-indent:-1.05em}
+.zli::before{content:"• "}
+/* Search-result box (p11 The Wall intro) */
+.zserp{width:100%;height:100%;box-sizing:border-box;background:#fff;border:.15cqw solid #c9c9c9;padding:1cqw 1.6cqw;color:#202124;font-family:"Google Sans",Arial,sans-serif;overflow:hidden}
+.zserpurl{font-size:1.25cqw;color:#4d5156;margin-bottom:.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zserptitle{font-size:2.3cqw;color:#1a0dab;line-height:1.25;margin-bottom:.4cqw}
+.zserptext{line-height:1.4;color:#4d5156;white-space:pre-wrap}
+.zinefull .zserptext{overflow-y:auto}
+
+/* Lighter purple: the reader and wall backgrounds were too dark (Dec 2) */
+.zinefull{background:#38336f}
+.rug{background-color:#38336f}
+/* Changemaker Network: reach-out links are plain underlined links, no arrows */
+.ext,.ucard .goto{text-decoration:underline;text-underline-offset:3px}
+.ucard .goto{font-weight:600}
+/* Untapped problem cards: sticky notes grow to fill the card when there are only a few */
+.ucard>.quotes{display:flex;flex-wrap:wrap;gap:8px;align-content:stretch}
+.ucard>.quotes[data-n="1"] .qt{width:100%;min-height:190px;font-size:19px}
+.ucard>.quotes[data-n="2"] .qt{width:calc(50% - 4px);min-height:160px;font-size:16px}
+.ucard>.quotes[data-n="3"] .qt,.ucard>.quotes[data-n="4"] .qt{width:calc(50% - 4px);min-height:120px;font-size:14px}
