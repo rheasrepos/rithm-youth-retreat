@@ -955,9 +955,13 @@ html,body{overflow-x:clip}
 textarea.zurltext{border:0;outline:0;resize:none;height:100%;padding:0;margin:0}
 
 /* Reader: any text that doesn't fit its box scrolls inside it instead of being cut off (Nov 30) */
-.zinefull .zwin .ztext,.zinefull .ztermtext,.zinefull .zurltext,.zinefull .zitem.text > .ztext:not(.zbubble),.zinefull .zitem.text > a > .ztext:not(.zbubble){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.zinefull .zwin .ztext::-webkit-scrollbar,.zinefull .ztext::-webkit-scrollbar{width:6px}
-.zinefull .zwin .ztext::-webkit-scrollbar-thumb,.zinefull .ztext::-webkit-scrollbar-thumb{background:rgba(0,0,0,.35)}
+.zinefull .zwin .ztext,.zinefull .ztermtext,.zinefull .zurltext,.zinefull .zitem.text > .ztext:not(.zbubble),.zinefull .zitem.text > a > .ztext:not(.zbubble){overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* always-visible hairline scrollbar on boxes whose text runs past the bottom (Dec 3).
+   Styling ::-webkit-scrollbar makes Chrome/Safari draw it all the time instead of hiding it until you scroll;
+   scrollbar-width must stay off there or Chrome ignores these rules. Firefox gets its own thin bar below. */
+.zinefull .ztext::-webkit-scrollbar,.zinefull .ztermtext::-webkit-scrollbar,.zinefull .zurltext::-webkit-scrollbar{width:3px;background:rgba(0,0,0,.08)}
+.zinefull .ztext::-webkit-scrollbar-thumb,.zinefull .ztermtext::-webkit-scrollbar-thumb,.zinefull .zurltext::-webkit-scrollbar-thumb{background:rgba(0,0,0,.5);border-radius:0}
+@supports (-moz-appearance:none){.zinefull .ztext,.zinefull .ztermtext,.zinefull .zurltext{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.5) rgba(0,0,0,.08)}}
 
 /* Reader toolbar: one even row along the top, every control the same height (Dec 1) */
 .zinefull .ztools{align-items:flex-start}
