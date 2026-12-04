@@ -67,6 +67,8 @@ export function Wall({ items, defaultHeight, saved, canSave, embed, zineMap }: {
   useEffect(() => { const v = new URLSearchParams(window.location.search).get("view") as View | null; if (v && VIEWS.some((x) => x.id === v && (!x.needs || embed))) setViewState(v); }, [embed]);
 
   useEffect(() => { if (new URLSearchParams(window.location.search).has("edit")) { setCanEdit(true); setEditing(true); } }, []);
+  // ?note=<id> (from the zine's Go deeper links) opens that sticky note straight away
+  useEffect(() => { const n = new URLSearchParams(window.location.search).get("note"); const it = n ? items.find((x) => x.id === n) : undefined; if (it) setOpen(it); }, [items]);
   useEffect(() => {
     const d = dlg.current; if (!d) return;
     if (open && !d.open) d.showModal();
