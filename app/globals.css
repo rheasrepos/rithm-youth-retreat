@@ -1028,3 +1028,5 @@ footer.slim{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24
 .zarea.zoomed .zcturn{display:none}
 /* word-cloud buttons on /words: square like the rest of the site (colours unchanged) */
 .wcbar button,.wcopts button{border-radius:0}
+/* zine: AI dashed underline scales with the text (a fixed 3px offset crossed the next line in small boxes on phones) */
+.zpage .ai-generated,.zpage div.ai-generated *{text-underline-offset:.14em;text-decoration-thickness:max(.5px,.06em)}

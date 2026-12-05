@@ -662,7 +662,18 @@ function Book({ doc, onEdit, gated }: { doc: ZineDoc; onEdit?: () => void; gated
         node.style.zoom = s < 1 ? String(s) : ""; return 10 + r.height * s;
       };
       const q = (s: string) => el.querySelector(s) as HTMLElement | null;
-      const tl = squish(q(".ztools.left")), tr = squish(q(".ztools.right"));
+      let tl = squish(q(".ztools.left")), tr = squish(q(".ztools.right"));
+      // on a phone there's room above the page, so neither group squishes on its own, but side by side
+      // they can be wider than the screen and overlap: shrink both together until they fit in one row
+      const L = q(".ztools.left"), R = q(".ztools.right");
+      if (L && R) {
+        const lw = L.getBoundingClientRect().width, rw = R.getBoundingClientRect().width, room = vw - 16 - 10;
+        if (lw + rw > room) {
+          const k = Math.max(0.5, room / (lw + rw));
+          for (const g of [L, R]) { const cur = parseFloat(g.style.zoom || "1"); g.style.zoom = String(cur * k); }
+          tl = 10 + L.getBoundingClientRect().height; tr = 10 + R.getBoundingClientRect().height;
+        }
+      }
       el.style.setProperty("--tl", `${tl}px`); el.style.setProperty("--tr", `${tr}px`);
       squish(q(".ztools.bl"));
       // bottom right: the zoom buttons sit just left of Full screen, and the pair squish together
