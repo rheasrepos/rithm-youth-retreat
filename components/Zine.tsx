@@ -24,6 +24,7 @@ export interface ZineItem {
   track?: number; gap?: number;   // text: extra space between letters and between words, in ems
   ai?: boolean;     // text drafted by AI (Claude, or a summary Granola wrote): readers see the site's dashed underline, and the site-wide switch can blur it
   beat?: number;  // flip: no longer used; the speed now comes from how many photos the flipbook has (beatFor)
+  turn?: number;  // flip: when set, turn every `turn` eighth notes (1 = 0.5 s) instead of the automatic speed
   fill?: string;   // text: a solid box behind plain text so it reads over a picture background
   bubble?: "l" | "r";   // text: a speech bubble, tail on the left (l) or right (r), for a dialogue
   lock?: boolean;   // pinned in the editor so it can't be picked up by accident; readers see no difference
@@ -210,8 +211,8 @@ const EIGHTH = 500;
 /** How fast a flipbook turns depends on how many photos it has: big stacks riffle, small ones linger.
     20+ photos: every eighth (0.5 s) · 10–19: every 2 (1 s) · 5–9: every 3 (1.5 s) · 2–4: once a bar (3 s). */
 const beatFor = (count: number) => (count >= 20 ? 1 : count >= 10 ? 2 : count >= 5 ? 3 : 6);
-function Flip({ srcs }: { srcs: string[]; beat?: number }) {
-  const n = beatFor(srcs.length);
+function Flip({ srcs, turn }: { srcs: string[]; beat?: number; turn?: number }) {
+  const n = turn && turn > 0 ? turn : beatFor(srcs.length);
   const at = () => Math.floor(Date.now() / EIGHTH / n) % Math.max(1, srcs.length);
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -257,7 +258,7 @@ function rich(t?: string): React.ReactNode {
 
 function ItemBody({ it }: { it: ZineItem }) {
   if (it.type === "cloud") return <CloudBox it={it} />;
-  if (it.type === "flip") return <Flip srcs={it.srcs ?? []} beat={it.beat} />;
+  if (it.type === "flip") return <Flip srcs={it.srcs ?? []} beat={it.beat} turn={it.turn} />;
   if (it.type === "orbit") return <Orbit it={it} />;
   if (it.type === "pile") return <Pile it={it} />;
   if (it.type === "map") return <ZMap it={it} />;
@@ -1168,7 +1169,19 @@ function Editor({ doc, setDoc, done }: { doc: ZineDoc; setDoc: React.Dispatch<Re
           {cur?.type === "flip" && (
             <>
               <span className="eyebrow">{cur.srcs?.length ?? 0} photos</span>
-              <Num label="Speed (ms)" value={cur.speed ?? 450} step={50} onChange={(v) => edit(cur.id, { speed: Math.max(120, v) })} />
+              <label className="zturnpick">Speed <select value={cur.turn ?? 0} onChange={(e) => { const v = Number(e.target.value); edit(cur.id, { turn: v || undefined }); }}>
+                <option value={0}>Auto ({beatFor(cur.srcs?.length ?? 0) * 0.5} s)</option><option value={1}>Fast (0.5 s)</option><option value={2}>1 s</option><option value={3}>1.5 s</option><option value={6}>Slow (3 s)</option>
+              </select></label>
+              <div className="zflipstrip" role="list" aria-label="Photos in this flipbook">
+                {(cur.srcs ?? []).map((src, k) => (
+                  <span key={`${src}-${k}`} role="listitem" className="zflipthumb">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`Photo ${k + 1}`} loading="lazy" draggable={false} />
+                    <b>{k + 1}</b>
+                    <button type="button" aria-label={`Remove photo ${k + 1} from this flipbook`} title="Take this photo out of the flipbook (the photo file stays where it is)" disabled={(cur.srcs?.length ?? 0) <= 2} onClick={() => edit(cur.id, { srcs: (cur.srcs ?? []).filter((_, j) => j !== k) })}>×</button>
+                  </span>
+                ))}
+              </div>
               <label className="btn ghost filebtn">Add photos…<input type="file" accept="image/*" multiple onChange={async (e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; const more: string[] = []; for (const f of fs) { const src = await store(f); if (src) more.push(src); } if (more.length) edit(cur.id, { srcs: [...(cur.srcs ?? []), ...more] }); }} /></label>
             </>
           )}
