@@ -1675,7 +1675,19 @@
   {
    "id": "pqqh7z30",
    "bg": "#fcfcf0",
-   "items": []
+   "items": [
+    {
+     "id": "sigmj4",
+     "type": "image",
+     "src": "/zine/art/sig-mj.png",
+     "x": 86,
+     "y": 146,
+     "w": 16,
+     "h": 8.28,
+     "rot": 0,
+     "z": 5
+    }
+   ]
   },
   {
    "id": "p9",
