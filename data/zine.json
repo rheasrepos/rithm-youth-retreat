@@ -813,6 +813,90 @@
      "link": "https://rithm-youth-retreat-mu.vercel.app/wall?note=tec08",
      "italic": false,
      "ai": false
+    },
+    {
+     "id": "mf-pig",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/pig.png",
+     "x": 23.0,
+     "y": 116.0,
+     "w": 8.5,
+     "h": 8.04,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-cat",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/cat.png",
+     "x": 35.51,
+     "y": 121.65,
+     "w": 8.5,
+     "h": 10.1,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-fish",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/fish.png",
+     "x": 38.6,
+     "y": 134.34,
+     "w": 8.5,
+     "h": 6.39,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-dog",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/dog.png",
+     "x": 29.94,
+     "y": 144.51,
+     "w": 8.5,
+     "h": 6.24,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-cat2",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/cat2.png",
+     "x": 16.06,
+     "y": 144.51,
+     "w": 8.5,
+     "h": 7.59,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-sheep",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/sheep.png",
+     "x": 7.4,
+     "y": 134.34,
+     "w": 8.5,
+     "h": 6.48,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-bird",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/bird.png",
+     "x": 10.49,
+     "y": 121.65,
+     "w": 8.5,
+     "h": 11.85,
+     "rot": 0,
+     "z": 3,
+     "lock": false
     }
    ]
   },
