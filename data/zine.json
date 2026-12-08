@@ -32,14 +32,14 @@
      "rot": 0,
      "z": 3,
      "font": "Arial",
-     "size": 8.3,
+     "size": 7.7,
      "color": "#f3e8cc",
      "bold": true,
      "italic": false,
      "align": "left",
      "track": 0.03,
      "gap": 0.25,
-     "text": "WHAT HAPPENS WHEN YOU BRING TOGETHER 19 PEOPLE WHO THINK ABOUT AI ALL THE TIME AND ALSO HAPPEN TO BE YOUNG TO TALK ABOUT HOW THEY’RE THINKING ABOUT AI IN THEIR LIVES RIGHT NOW AND FOR THE WORLD AT LARGE??"
+     "text": "WHAT HAPPENS WHEN YOU BRING TOGETHER 19 PEOPLE WHO THINK ABOUT AI ALL THE TIME AND ALSO HAPPEN TO BE YOUNG TO TALK ABOUT HOW THEY’RE THINKING ABOUT AI’s IMPACT ON HUMAN CONNECTION IN THEIR OWN LIVES AND ACROSS THE GLOBE?"
     },
     {
      "id": "1r6digq",
@@ -306,7 +306,7 @@
      "italic": false,
      "align": "left",
      "win": true,
-     "title": "THE RITHM REVIEW"
+     "title": "THE RITHM REVIEW: why.do.we.care"
     },
     {
      "id": "jxnvqqo",
@@ -325,7 +325,7 @@
      "italic": false,
      "align": "left",
      "win": true,
-     "title": "Experimenting with Co-Creation"
+     "title": "THE RITHM REVIEW.Experimenting/with/Co/Creation"
     },
     {
      "id": "njm49xz",
@@ -9021,7 +9021,7 @@
      "h": 6.04,
      "rot": 0,
      "z": 4,
-     "text": ".PRACTICAL.SKILLS.AND.CAREER.DEVELOPMENT",
+     "text": "PRACTICAL.SKILLS.AND.CAREER.DEVELOPMENT",
      "font": "Arial",
      "size": 2.1,
      "color": "#000000",
