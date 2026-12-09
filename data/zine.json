@@ -897,6 +897,90 @@
      "rot": 0,
      "z": 3,
      "lock": false
+    },
+    {
+     "id": "mf-p-headband",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-headband.png",
+     "x": 15.5,
+     "y": 100,
+     "w": 9,
+     "h": 10.06,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-p-longhair",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-longhair.png",
+     "x": 35.5,
+     "y": 99,
+     "w": 8.5,
+     "h": 11.54,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-p-curlyglasses",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-curlyglasses.png",
+     "x": 57.5,
+     "y": 111,
+     "w": 9.5,
+     "h": 12.6,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-p-suit",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-suit.png",
+     "x": 63.5,
+     "y": 124.5,
+     "w": 10,
+     "h": 11.26,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-p-pencilhair",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-pencilhair.png",
+     "x": 49,
+     "y": 148,
+     "w": 8,
+     "h": 12.02,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-p-pencilcap",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-pencilcap.png",
+     "x": 2.9,
+     "y": 122.5,
+     "w": 5.5,
+     "h": 10.23,
+     "rot": 0,
+     "z": 3,
+     "lock": false
+    },
+    {
+     "id": "mf-p-pencilglasses",
+     "type": "image",
+     "src": "/zine/art/mafia-faces/p-pencilglasses.png",
+     "x": 4.6,
+     "y": 144.5,
+     "w": 8.5,
+     "h": 7.27,
+     "rot": 0,
+     "z": 3,
+     "lock": false
     }
    ]
   },
