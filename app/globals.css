@@ -1038,3 +1038,26 @@ footer.slim{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24
 .zflipthumb button{all:unset;cursor:pointer;position:absolute;top:2px;right:2px;width:18px;height:18px;display:grid;place-items:center;background:#c0392b;color:#fff;font:700 13px/1 Arial,sans-serif}
 .zflipthumb button:disabled{opacity:.3;cursor:default}
 .zturnpick{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+
+/* ---- zine: coloured dots (raddotcom's category colours) that open a quote from the room or a tag ---- */
+.zpop{position:relative;width:100%;height:100%}
+.zpopbtn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:100%;border-radius:50%;border:.25cqw solid rgba(0,0,0,.35);transition:transform .12s}
+.zpopbtn:hover,.zpopbtn:focus-visible,.zpop.open .zpopbtn{transform:scale(1.35);border-color:#2b2755}
+.zpopq{display:none;position:absolute;pointer-events:none;box-shadow:.6cqw .6cqw 0 rgba(43,39,85,.35)}
+.zpopq.quote{width:42cqw}
+.zpopq.quote .zwin{height:auto}
+.zpopq.quote .ztext{white-space:pre-wrap;line-height:1.35}
+.zpopq.tag{width:max-content;max-width:70cqw}
+.zpopq.tag .zurl{height:auto;padding:.7cqw 1cqw}
+.zpop.open .zpopq{display:block}
+.zpopq.r{left:0}.zpopq.l{right:0}
+.zpopq.d{top:calc(100% + 1cqw)}.zpopq.u{bottom:calc(100% + 1cqw)}
+.zitem:has(.zpop.open){z-index:999!important}
+/* editor: dot colour swatches, and a dot's text box while typing */
+.zdotpick{display:inline-flex;gap:4px;align-items:center}
+.zdotpick button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
+.zdotpick button[aria-pressed="true"]{outline:2px solid #2b2755;outline-offset:2px}
+.zpopedit{position:absolute;left:0;top:calc(100% + 1cqw);width:42cqw;height:22cqw;background:#fff;border:.3cqw solid #2b2755;z-index:999}
+.zpopedit textarea{width:100%;height:100%;box-sizing:border-box;padding:1cqw}
+.zine.editing .zpopbtn{pointer-events:none}
+.zdottext{flex-basis:100%;min-height:70px;font:14px/1.4 Arial,sans-serif;padding:6px 8px;border:1px solid #2b2755}

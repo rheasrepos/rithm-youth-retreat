@@ -27,6 +27,8 @@ export interface ZineItem {
   turn?: number;  // flip: when set, turn every `turn` eighth notes (1 = 0.5 s) instead of the automatic speed
   fill?: string;   // text: a solid box behind plain text so it reads over a picture background
   bubble?: "l" | "r";   // text: a speech bubble, tail on the left (l) or right (r), for a dialogue
+  pop?: "quote" | "tag";   // text: shown as a small coloured dot; hovering or pressing it opens the text, as an "Overheard" window (quote) or an address bar (tag)
+  dot?: string;   // pop: the dot's colour
   lock?: boolean;   // pinned in the editor so it can't be picked up by accident; readers see no difference
 }
 export interface ZinePage { id: string; bg: string; items: ZineItem[]; audio?: string; bgImg?: string; bgFit?: "cover" | "contain" | "fill"; tags?: string[]; see?: boolean }   // see: boxes on this page are see-through, so the background (a notebook scan) shows   // tags: the domains this page touches, shown as small chips in its corner   // bgImg: a picture behind everything on the page, scaled to fill it (cover), to show whole (contain), or stretched to the page edges (fill)
@@ -271,6 +273,7 @@ function ItemBody({ it }: { it: ZineItem }) {
       </div>
     );
   }
+  if (it.type === "text" && it.pop) return <Pop it={it} />;
   if (it.type === "text" && it.serp) {
     return (
       <div className="zserp">
@@ -308,6 +311,25 @@ function ItemBody({ it }: { it: ZineItem }) {
   }
   const body = <div className={`ztext${it.ai ? " ai-generated" : ""}${it.bubble ? ` zbubble ${it.bubble}` : ""}`} title={it.ai ? AITIP : undefined} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 4}cqw`, color: it.color, fontWeight: it.bold ? 700 : 400, fontStyle: it.italic ? "italic" : "normal", textAlign: it.align, letterSpacing: it.track ? `${it.track}em` : undefined, wordSpacing: it.gap ? `${it.gap}em` : undefined, ...(it.fill ? { background: it.fill, padding: "0.35em 0.55em", boxSizing: "border-box", height: "100%" } : {}) }}>{rich(it.text)}{it.link && <span className="zlinkmark"> ↗</span>}</div>;
   return it.link ? <a className="zlink" href={it.link} target="_blank" rel="noopener noreferrer">{body}</a> : body;
+}
+/** raddotcom's category colours, for the dots. */
+const DOTS = ["#3498db", "#e17055", "#4ecdc4", "#feca57", "#8e44ad", "#4caf3f", "#fd79a8", "#45b7d1", "#00b894", "#4a69bd", "#b26b3f", "#800000"];
+/** Joins words with dots, the way the zine's address bars are written. */
+const dotted = (t: string) => t.trim().replace(/\s+/g, ".");
+/** A small coloured dot; hovering or pressing it opens what it holds: a quote from the room in an "Overheard" window, or a tag in an address bar. */
+function Pop({ it }: { it: ZineItem }) {
+  const [open, setOpen] = useState(false);
+  const side = it.x < 50 ? "r" : "l", vert = it.y > 77 ? "u" : "d";
+  return (
+    <div className={`zpop${open ? " open" : ""}`} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="zpopbtn" style={{ background: it.dot ?? "#feca57" }} aria-expanded={open} aria-label={it.pop === "tag" ? `Tag: ${it.text}` : "Show what was said in the room"} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }} onMouseEnter={() => setOpen(true)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)} />
+      <div className={`zpopq ${it.pop === "tag" ? "tag" : "quote"} ${side} ${vert}`} role="note">
+        {it.pop === "tag"
+          ? <div className="zurl"><span className="zurlnav" aria-hidden="true"><b>↻</b></span><div className="zurlfield"><svg className="zurllock" viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6.5" fill="currentColor"/><path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" strokeWidth="1.4"/></svg><div className="zurltext" style={{ fontFamily: URLFONT, fontSize: `${it.size ?? 2.4}cqw` }}>{dotted(it.text ?? "")}</div></div></div>
+          : <div className="zwin"><div className="zwinbar"><span>{it.title || "Overheard"}</span><i /><i /><i /></div><div className={`ztext${it.ai ? " ai-generated" : ""}`} style={{ fontFamily: stack(it.font), fontSize: `${it.size ?? 2.3}cqw`, color: it.color }}>{rich(it.text)}</div></div>}
+      </div>
+    </div>
+  );
 }
 /** A page as readers see it. */
 /** The items of the page before that run across the fold onto this one, moved one page-width to the left. */
@@ -1147,6 +1169,10 @@ function Editor({ doc, setDoc, done }: { doc: ZineDoc; setDoc: React.Dispatch<Re
               <select aria-label="Alignment" value={cur.align} onChange={(e) => edit(cur.id, { align: e.target.value as ZineItem["align"] })}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select>
               <label className="swatch">Colour <input type="color" value={cur.color ?? "#000000"} onChange={(e) => patch(cur.id, { color: e.target.value })} /></label>
               {cur.type === "text" && <button type="button" className="btn ghost" aria-pressed={!!cur.win} onClick={() => edit(cur.id, { win: !cur.win, term: false, url: false })}>Window</button>}
+              {cur.type === "text" && <button type="button" className="btn ghost" aria-pressed={!!cur.pop} title="Show this text as a small coloured dot that opens on hover or tap" onClick={() => edit(cur.id, cur.pop ? { pop: undefined, w: 40, h: 16 } : { pop: "quote", dot: cur.dot ?? DOTS[0], w: 4.2, h: 4.2, url: false, win: false, term: false, fill: undefined })}>Dot</button>}
+              {cur.type === "text" && cur.pop && <label className="zturnpick">Opens as <select value={cur.pop} onChange={(e) => edit(cur.id, { pop: e.target.value as "quote" | "tag" })}><option value="quote">Overheard window</option><option value="tag">URL bar (tag)</option></select></label>}
+              {cur.type === "text" && cur.pop && <span className="zdotpick" role="group" aria-label="Dot colour">{DOTS.map((c) => <button key={c} type="button" aria-label={c} aria-pressed={cur.dot === c} style={{ background: c }} onClick={() => edit(cur.id, { dot: c })} />)}</span>}
+              {cur.type === "text" && cur.pop && <textarea className="zdottext" aria-label="What the dot opens to" value={cur.text ?? ""} onFocus={keep} onChange={(e) => patch(cur.id, { text: e.target.value })} />}
               {cur.type === "text" && <button type="button" className="btn ghost" aria-pressed={!!cur.url} title="Draw this text as a browser address bar" onClick={() => edit(cur.id, { url: !cur.url, win: false, term: false, fill: undefined })}>URL bar</button>}
               {cur.type === "text" && !cur.win && !cur.term && !cur.url && <button type="button" className="btn ghost" aria-pressed={!!cur.fill} title="Solid box behind the text" onClick={() => edit(cur.id, { fill: cur.fill ? undefined : "#fbf3e1" })}>Box</button>}
               {cur.type === "text" && <button type="button" className="btn ghost" aria-pressed={!!cur.term} title="Draw this text as a Mac Terminal window" onClick={() => edit(cur.id, { term: !cur.term, win: false, url: false })}>Terminal</button>}
@@ -1275,6 +1301,9 @@ function Editor({ doc, setDoc, done }: { doc: ZineDoc; setDoc: React.Dispatch<Re
                       {(it.type === "text" || it.type === "orbit") && typing === it.id ? (it.url ? (
                         // an address bar being typed in
                         <div className="zurl"><span className="zurlnav" aria-hidden="true"><b>↻</b></span><div className="zurlfield"><svg className="zurllock" viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6.5" fill="currentColor"/><path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" strokeWidth="1.4"/></svg><textarea className="zurltext" autoFocus value={it.text ?? ""} onChange={(e) => patch(it.id, { text: e.target.value })} onBlur={() => setTyping(null)} onPointerDown={(e) => e.stopPropagation()} style={{ ...textStyle(it), fontFamily: URLFONT, background: "transparent" }} /></div></div>
+                      ) : it.pop ? (
+                        // a dot being typed in: its text opens in a box beside it
+                        <div className="zpopedit"><textarea className="ztext" autoFocus value={it.text ?? ""} onChange={(e) => patch(it.id, { text: e.target.value })} onBlur={() => setTyping(null)} onPointerDown={(e) => e.stopPropagation()} style={{ ...textStyle(it), fontSize: `${it.size ?? 2.3}cqw` }} /></div>
                       ) : it.win ? (
                         // a window box being typed in: its title bar is editable too
                         <div className="zwin" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setTyping(null); }}>
